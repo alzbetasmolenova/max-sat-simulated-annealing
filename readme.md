@@ -65,6 +65,30 @@ pip install .
 maxsat-sa samples/ez.txt
 ```
 
+### Examples
+
+`examples/small.cnf` encodes `(x1 ∨ x2) ∧ (¬x1 ∨ ¬x2) ∧ (x2 ∨ x3)`:
+
+```text
+$ python -m maxsat_sa examples/small.cnf --seed 1
+s SATISFIED
+o 3/3
+v 1 -2 3 0
+...
+```
+
+`examples/unsat-3.cnf` contains all eight clauses over three variables, so
+every assignment violates exactly one of them. The best possible Max-SAT
+answer is 7/8, and the exit code is 1:
+
+```text
+$ python -m maxsat_sa examples/unsat-3.cnf --seed 1 --restarts 3 --iterations 2000
+s UNKNOWN
+o 7/8
+v 1 -2 -3 0
+...
+```
+
 ### Using it as a library
 
 ```python
@@ -72,7 +96,7 @@ from maxsat_sa import parse_cnf, solve, AnnealingParams
 
 cnf = parse_cnf("3 2\n1 -2 0\n2 3 0\n")
 result = solve(cnf, AnnealingParams(max_restarts=3), seed=0)
-print(result.satisfied, result.assignment)
+print(result.satisfied, result.assignment)  # 2 [False, False, True]
 ```
 
 ## Input format
@@ -109,7 +133,7 @@ pytest
 ruff check . && ruff format --check .
 ```
 
-CI on GitHub Actions runs the same checks on Python 3.10, 3.12 and 3.13.
+CI on GitHub Actions runs the same checks on Python 3.10 to 3.14.
 
 ## Changes in this fork
 
@@ -129,7 +153,10 @@ CI on GitHub Actions runs the same checks on Python 3.10, 3.12 and 3.13.
   meaningful exit codes.
 * Dropped the NumPy dependency. Only `math`, `random` and `statistics` were
   needed.
-* Tests (pytest), linting and formatting (ruff), and GitHub Actions CI.
+* Tests (pytest): unit tests, regression tests for the bugs above and a
+  property test on random satisfiable formulas, which checks that the
+  reported assignment really satisfies the reported number of clauses. Also
+  linting and formatting (ruff) and GitHub Actions CI.
 
 ## Licence
 

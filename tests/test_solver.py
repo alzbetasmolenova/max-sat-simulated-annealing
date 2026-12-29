@@ -73,3 +73,45 @@ def test_dimacs_output_format():
     result = solve(cnf, FAST, seed=0)
     lits = result.assignment_dimacs().split()
     assert lits[-1] == "0" and len(lits) == 4
+
+
+def _planted_formula(rng, n_vars, n_clauses, k=3):
+    """Random k-CNF formula that is satisfied by a hidden assignment."""
+    hidden = [rng.random() < 0.5 for _ in range(n_vars)]
+    lines = [f"{n_vars} {n_clauses}"]
+    for _ in range(n_clauses):
+        while True:
+            variables = rng.sample(range(n_vars), k)
+            lits = [v + 1 if rng.random() < 0.5 else -(v + 1) for v in variables]
+            if any((lit > 0) == hidden[abs(lit) - 1] for lit in lits):
+                break
+        lines.append(" ".join(map(str, lits)) + " 0")
+    return parse_cnf("\n".join(lines))
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_reported_result_is_always_consistent(seed):
+    """Property: the reported assignment satisfies exactly the reported number
+    of clauses, and satisfiable formulas of this size are solved."""
+    import random
+
+    rng = random.Random(seed)
+    cnf = _planted_formula(rng, n_vars=rng.randint(5, 30), n_clauses=rng.randint(5, 90))
+    result = solve(cnf, AnnealingParams(max_restarts=5, max_iterations=20_000), seed=seed)
+    assert count_satisfied(cnf, result.assignment) == result.satisfied
+    assert result.is_satisfying
+    assert max(result.best_per_restart) == result.satisfied
+
+
+def test_partial_result_is_consistent_for_unsatisfiable_formula():
+    # All 8 clauses over 3 variables: exactly one is violated by any assignment.
+    import itertools
+
+    lines = ["3 8"] + [
+        " ".join(str(v if s else -v) for v, s in zip((1, 2, 3), signs, strict=True)) + " 0"
+        for signs in itertools.product([True, False], repeat=3)
+    ]
+    cnf = parse_cnf("\n".join(lines))
+    result = solve(cnf, FAST, seed=0)
+    assert result.satisfied == 7 == count_satisfied(cnf, result.assignment)
+    assert not result.is_satisfying

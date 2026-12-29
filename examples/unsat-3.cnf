@@ -1,0 +1,11 @@
+c Every combination of three variables appears as a clause,
+c so any assignment violates exactly one clause.
+p cnf 3 8
+1 2 3 0
+1 2 -3 0
+1 -2 3 0
+1 -2 -3 0
+-1 2 3 0
+-1 2 -3 0
+-1 -2 3 0
+-1 -2 -3 0

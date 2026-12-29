@@ -12,7 +12,8 @@
 - `maxsat_sa` package with a CLI (`python -m maxsat_sa`, `maxsat-sa`).
 - DIMACS CNF input, input validation, `--seed` and tuning options.
 - SAT-competition style output (`s`/`o`/`v` lines) and exit codes.
-- Tests, ruff configuration, GitHub Actions CI.
+- Tests (including a property test on random satisfiable formulas), ruff
+  configuration, GitHub Actions CI, examples.
 
 ### Removed
 - NumPy dependency.
